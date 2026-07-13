@@ -1,5 +1,0 @@
-name: nightingale
-repository: https://github.com/Iconica-Development/nightingale/
-
-packages:
-  - packages/**

@@ -1,14 +1,13 @@
 name: postgres_nightingale
-version: 0.0.2
+version: 0.0.3
 repository: https://github.com/Iconica-Development/nightingale/
 description: A package for managing migrations in postgres
 
 publish_to: https://forgejo.internal.iconica.nl/api/packages/internal/pub/
 
-environment:
-  sdk: ^3.10.0
-
 resolution: workspace
+environment:
+  sdk: ^3.12.2
 
 dependencies:
   meta: ^1.17.0

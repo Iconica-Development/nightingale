@@ -1,7 +1,7 @@
 abstract class MigrationContext<T> {
-  const MigrationContext(this.value);
+  const MigrationContext(this.context);
 
-  final T value;
+  final T context;
 
   Future<void> executeCommand(String sql);
   Future<void> executeFile(String file);

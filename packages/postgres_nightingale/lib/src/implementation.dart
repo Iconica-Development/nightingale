@@ -5,14 +5,30 @@ import "package:nightingale/nightingale.dart";
 import "package:postgres/postgres.dart";
 
 class PostgresMigrationContext extends MigrationContext<Session> {
-  const PostgresMigrationContext(super.value);
+  const PostgresMigrationContext(
+    super.context, {
+    required this._endpoint,
+  });
+
+  final Endpoint _endpoint;
 
   @override
-  Future<void> executeCommand(String sql) async => value.execute(sql);
+  Future<void> executeCommand(String sql) async => context.execute(sql);
 
   @override
   Future<void> executeFile(String file) async {
-    final result = await Process.run("psql", ["-f", file]);
+    final result = await Process.run(
+      "psql",
+      [
+        "-h ${_endpoint.host}",
+        "-p ${_endpoint.port}",
+        "-U ${_endpoint.username}",
+        "-d ${_endpoint.database}",
+        "-f $file",
+      ],
+      environment: {"PGPASSWORD": "${_endpoint.password}"},
+    );
+
     if (result.exitCode != 0) {
       throw Exception("PSQL execution failure\n${result.stdout}");
     }
@@ -21,24 +37,28 @@ class PostgresMigrationContext extends MigrationContext<Session> {
   @override
   Future<void> runTransaction(
     Future<void> Function(MigrationContext<Session> session) executor,
-  ) async {
-    final value = this.value;
-    return (value is Connection)
-        ? await value.runTx((value) async => executor(withValue(value)))
-        : await executor(this);
-  }
+  ) async => switch (context) {
+    final Connection context => await context.runTx(
+      (value) async => executor(withValue(value)),
+    ),
+    _ => await executor(this),
+  };
 
   PostgresMigrationContext withValue(Session value) =>
-      PostgresMigrationContext(value);
+      PostgresMigrationContext(value, endpoint: _endpoint);
 }
 
 class PostgresMigrationRunner extends MigrationRunner<Session> {
   factory PostgresMigrationRunner({
     required Session database,
+    required Endpoint endpoint,
     required List<Migration<Session>> migrations,
   }) => PostgresMigrationRunner._(
     database: database,
-    contextGenerator: (database) async => PostgresMigrationContext(database),
+    contextGenerator: (database) async => PostgresMigrationContext(
+      database,
+      endpoint: endpoint,
+    ),
     migrations: migrations,
     history: const PostgresMigrationHistory(),
   );

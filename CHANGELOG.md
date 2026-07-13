@@ -1,3 +1,7 @@
+## 0.0.3
+
+- Allow file execution on postgres database
+
 ## 0.0.2
 
 - Prevent dynamic passing Migration instead of Migration<T>
