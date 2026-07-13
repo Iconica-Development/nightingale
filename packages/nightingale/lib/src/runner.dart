@@ -44,7 +44,7 @@ class MigrationRunner<T> {
       await databaseContext.runTransaction((session) async {
         final migration = migrations[i];
         await migration.forward(session);
-        await history.record(session.value, i, migration.name);
+        await history.record(session.context, i, migration.name);
       });
     }
   }
@@ -64,7 +64,7 @@ class MigrationRunner<T> {
         if (migration.backward != null) {
           await migration.backward!.call(session);
         }
-        await history.remove(session.value, i, migration.name);
+        await history.remove(session.context, i, migration.name);
       });
     }
   }
