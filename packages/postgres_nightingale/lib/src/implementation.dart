@@ -20,11 +20,11 @@ class PostgresMigrationContext extends MigrationContext<Session> {
     final result = await Process.run(
       "psql",
       [
-        "-h ${_endpoint.host}",
-        "-p ${_endpoint.port}",
-        "-U ${_endpoint.username}",
-        "-d ${_endpoint.database}",
-        "-f $file",
+        "-h${_endpoint.host}",
+        "-p${_endpoint.port}",
+        "-U${_endpoint.username}",
+        "-d${_endpoint.database}",
+        "-f$file",
       ],
       environment: {"PGPASSWORD": "${_endpoint.password}"},
     );

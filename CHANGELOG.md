@@ -1,3 +1,7 @@
+## 0.0.4
+
+- Fix incorrect psql parameters
+
 ## 0.0.3
 
 - Allow file execution on postgres database
