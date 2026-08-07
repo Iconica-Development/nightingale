@@ -1,5 +1,5 @@
 name: nightingale
-version: 0.0.4
+version: 0.0.5
 repository: https://github.com/Iconica-Development/nightingale/
 description: A library for managing migrations.
 
@@ -7,7 +7,7 @@ publish_to: https://forgejo.internal.iconica.nl/api/packages/internal/pub/
 
 resolution: workspace
 environment:
-  sdk: ^3.12.2
+  sdk: ^3.12.0
 
 dependencies:
   args: ^2.7.0

@@ -3,3 +3,4 @@ repository: https://github.com/Iconica-Development/nightingale/
 
 packages:
   - packages/**
+sdkPath: .fvm/flutter_sdk
