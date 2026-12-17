@@ -80,19 +80,15 @@ class MigrationRunner<T> {
     }
   }
 
-  Future<List<Map<String, dynamic>>> getStatus() async {
+  Future<void> getStatus() async {
+    writeOut("Checking migration status...");
     await history.init(database);
     final last = await history.lastVersion(database) ?? -1;
-
-    return [
-      for (var i = 0; i < migrations.length; i++) ...[
-        {
-          "index": i,
-          "name": migrations[i].name,
-          "applied": i <= last,
-        },
-      ],
-    ];
+    for (var index = 0; index < migrations.length; index++) {
+      final name = migrations[index].name;
+      final applied = index <= last;
+      writeOut('[${applied ? "×" : " "}]\t$index: $name');
+    }
   }
 
   Future<void> execute(List<String> arguments) async {
@@ -107,17 +103,7 @@ class MigrationRunner<T> {
         return rollback(until: results.get<int>("until"));
 
       case "status":
-        writeOut("Checking migration status...");
-        final status = await getStatus();
-        for (final row in status) {
-          final {
-            "index": int index,
-            "name": String name,
-            "applied": bool applied,
-          } = row;
-          writeOut('[${applied ? "×" : " "}]\t$index: $name');
-        }
-        return;
+        return getStatus();
 
       default:
         writeError("`${arguments.first}` command unknown.\n");
