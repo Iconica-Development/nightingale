@@ -1,5 +1,6 @@
 ## 0.0.5
 
+- Include psql stderr in PostgreSQL file execution errors
 - Require an explicit backward argument when defining migrations
 - Add initialization scaffolding for the runner, migration list, and initial migration
 
