@@ -1,3 +1,7 @@
+## 0.0.5
+
+- Add initialization scaffolding for the runner, migration list, and initial migration
+
 ## 0.0.4
 
 - Fix incorrect psql parameters

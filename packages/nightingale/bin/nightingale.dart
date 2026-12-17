@@ -1,8 +1,15 @@
 import "dart:io";
 
-Future<void> main(List<String> args) async {
-  final projectDir = Directory.current.path;
-  final path = "$projectDir/tool/nightingale.dart";
+import "package:nightingale/src/initialization.dart";
+import "package:nightingale/src/utils.dart";
+
+Future<void> main(List<String> args) => switch (args) {
+  ["init", ...] || ["initialize", ...] => initialize(),
+  final _ => _runProjectCommand(args),
+};
+
+Future<void> _runProjectCommand(List<String> args) async {
+  final path = Directory.current.uri.resolve("tool/nightingale.dart").toFilePath();
   if (!File(path).existsSync()) {
     writeError(
       "Error: $path not found.\n"
@@ -15,7 +22,7 @@ Future<void> main(List<String> args) async {
     "dart",
     ["run", path, ...args],
     runInShell: true,
-    workingDirectory: projectDir,
+    workingDirectory: Directory.current.path,
   );
 
   await stdout.addStream(process.stdout);

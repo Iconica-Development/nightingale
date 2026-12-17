@@ -1,18 +1,17 @@
 import "dart:async";
-import "dart:io";
 
+import "package:nightingale/nightingale.dart";
 import "package:nightingale/src/argument_parser.dart";
-import "package:nightingale/src/context.dart";
-import "package:nightingale/src/history.dart";
-import "package:nightingale/src/migration.dart";
+import "package:nightingale/src/utils.dart";
 
 const instructions = """
-Usage: dart run bin/migrate.dart <command> [options]
+Usage: dart run nightingale <command> [options]
 
 Commands:
-  migrate   [--from N] [--until N]  Run forward migrations
-  rollback  [--until N]             Run reverse migrations
-  status                            Show migration status
+  init(ialize)                  Initialize nightingale
+  migrate   [--until N]         Run forward migrations
+  rollback  [--until N]         Run reverse migrations
+  status                        Show migration status
 """;
 
 final _nightingaleArgsParser = getNightingaleArgsParser();
