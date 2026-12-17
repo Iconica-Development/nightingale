@@ -1,17 +1,14 @@
 import "dart:async";
 
-import "package:nightingale/src/context.dart";
+import "package:nightingale/nightingale.dart";
 
-typedef MigrationDirection<T> =
-    FutureOr<void> Function(
-      MigrationContext<T> database,
-    );
+typedef MigrationDirection<T> = FutureOr<void> Function(MigrationContext<T> database);
 
 class Migration<T> {
   const Migration(
     this.name, {
     required this.forward,
-    this.backward,
+    required this.backward,
   });
 
   factory Migration.multi(
