@@ -116,3 +116,5 @@ DELETE FROM public.migration_history WHERE version = @version
     await super.remove(database, version, name);
   }
 }
+
+typedef PostgresMigration = Migration<Session>;
