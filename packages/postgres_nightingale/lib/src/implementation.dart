@@ -30,7 +30,7 @@ class PostgresMigrationContext extends MigrationContext<Session> {
     );
 
     if (result.exitCode != 0) {
-      throw Exception("PSQL execution failure\n${result.stdout}");
+      throw Exception("PSQL execution failure\n${result.stderr}\n${result.stdout}");
     }
   }
 
@@ -44,8 +44,7 @@ class PostgresMigrationContext extends MigrationContext<Session> {
     _ => await executor(this),
   };
 
-  PostgresMigrationContext withValue(Session value) =>
-      PostgresMigrationContext(value, endpoint: _endpoint);
+  PostgresMigrationContext withValue(Session value) => PostgresMigrationContext(value, endpoint: _endpoint);
 }
 
 class PostgresMigrationRunner extends MigrationRunner<Session> {
