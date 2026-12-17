@@ -29,11 +29,11 @@ class MigrationRunner<T> {
   final List<Migration<T>> migrations;
   final MigrationHistory<T> history;
 
-  Future<void> migrate({int? from, int? until}) async {
+  Future<void> migrate({int? until}) async {
     await history.init(database);
 
     final last = await history.lastVersion(database);
-    final start = from ?? (last != null ? last + 1 : 0);
+    final start = (last ?? -1) + 1;
     final end = until ?? migrations.length;
 
     if (until != null && until < 0) {
@@ -101,15 +101,10 @@ class MigrationRunner<T> {
     final results = _nightingaleArgsParser.parse(arguments);
     switch (results.command?.name) {
       case "migrate":
-        await migrate(
-          from: results.get<int>("from"),
-          until: results.get<int>("until"),
-        );
-        return;
+        return migrate(until: results.get<int>("until"));
 
       case "rollback":
-        await rollback(until: results.get<int>("until"));
-        return;
+        return rollback(until: results.get<int>("until"));
 
       case "status":
         writeOut("Checking migration status...");
