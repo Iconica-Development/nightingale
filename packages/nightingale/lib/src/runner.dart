@@ -37,8 +37,15 @@ class MigrationRunner<T> {
     final start = from ?? (last != null ? last + 1 : 0);
     final end = until ?? migrations.length;
 
-    if (start >= migrations.length) return;
+    if (until != null && until < 0) {
+      return writeError("until must be a non-negative number");
+    }
 
+    if (start >= migrations.length) {
+      return writeOut("No migrations to run.");
+    }
+
+    writeOut("Running migrations...");
     final databaseContext = await contextGenerator(database);
     for (var i = start; i < end && i < migrations.length; i++) {
       await databaseContext.runTransaction((session) async {
@@ -50,20 +57,25 @@ class MigrationRunner<T> {
   }
 
   Future<void> rollback({int? until}) async {
+    writeOut("$until");
     await history.init(database);
 
     final last = await history.lastVersion(database);
-    if (last == null) return;
+    if (last == null) {
+      return writeError("Nothing to roll back.");
+    }
 
+    writeOut("Rolling back migrations...");
     final end = until ?? -1;
+    if (end < -1) {
+      return writeError("--until must be an integer of at least -1");
+    }
 
     final databaseContext = await contextGenerator(database);
     for (var i = last; i > end && i >= 0; i--) {
       await databaseContext.runTransaction((session) async {
         final migration = migrations[i];
-        if (migration.backward != null) {
-          await migration.backward!.call(session);
-        }
+        await migration.backward?.call(session);
         await history.remove(session.context, i, migration.name);
       });
     }
@@ -85,44 +97,37 @@ class MigrationRunner<T> {
   }
 
   Future<void> execute(List<String> arguments) async {
-    if (arguments.isEmpty) {
-      stdout.writeln(instructions);
-      exit(0);
-    }
+    if (arguments.isEmpty) return writeOut(instructions);
 
-    try {
-      final results = _nightingaleArgsParser.parse(arguments);
-      switch (results.command?.name) {
-        case "migrate":
-          final from = int.tryParse(results.command!["from"] ?? "");
-          final until = int.tryParse(results.command!["until"] ?? "");
-          await migrate(from: from, until: until);
-          return;
+    final results = _nightingaleArgsParser.parse(arguments);
+    switch (results.command?.name) {
+      case "migrate":
+        await migrate(
+          from: results.get<int>("from"),
+          until: results.get<int>("until"),
+        );
+        return;
 
-        case "rollback":
-          final until = int.tryParse(results.command!["until"] ?? "");
-          await rollback(until: until);
-          return;
+      case "rollback":
+        await rollback(until: results.get<int>("until"));
+        return;
 
-        case "status":
-          final status = await getStatus();
-          for (final row in status) {
-            final {
-              "index": int index,
-              "name": String name,
-              "applied": bool applied,
-            } = row;
-            stdout.writeln('[${applied ? "×" : " "}]\t$index: $name');
-          }
-          return;
+      case "status":
+        writeOut("Checking migration status...");
+        final status = await getStatus();
+        for (final row in status) {
+          final {
+            "index": int index,
+            "name": String name,
+            "applied": bool applied,
+          } = row;
+          writeOut('[${applied ? "×" : " "}]\t$index: $name');
+        }
+        return;
 
-        default:
-          stderr.writeln(instructions);
-          exit(1);
-      }
-    } on Exception catch (e) {
-      stderr.writeln("Error: $e");
-      exit(1);
+      default:
+        writeError("`${arguments.first}` command unknown.\n");
+        return writeError(instructions);
     }
   }
 }

@@ -4,10 +4,8 @@ Future<void> main(List<String> args) async {
   final projectDir = Directory.current.path;
   final path = "$projectDir/tool/nightingale.dart";
   if (!File(path).existsSync()) {
-    stderr.writeln(
-      "Error: tool/nightingale.dart not found in $projectDir",
-    );
-    stderr.writeln(
+    writeError(
+      "Error: $path not found.\n"
       "Create this file to provide migrations and database connection.",
     );
     exit(2);
@@ -23,6 +21,5 @@ Future<void> main(List<String> args) async {
   await stdout.addStream(process.stdout);
   await stderr.addStream(process.stderr);
 
-  final code = await process.exitCode;
-  exit(code);
+  exit(await process.exitCode);
 }
