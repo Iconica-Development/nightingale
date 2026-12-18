@@ -17,3 +17,21 @@ dev_dependencies:
   flutter_iconica_analysis:
     hosted: https://forgejo.internal.iconica.nl/api/packages/internal/pub/
     version: ^10.0.0
+
+melos:
+  scripts:
+    lint:all:
+      description: Run all static analysis checks.
+      run: dart run melos run analyze && dart run melos run format-check
+
+    analyze:
+      description: Analyze all packages.
+      exec: dart analyze --fatal-infos .
+
+    format:
+      description: Format all packages.
+      exec: dart format .
+
+    format-check:
+      description: Check formatting in all packages.
+      exec: dart format --output=none --set-exit-if-changed .
